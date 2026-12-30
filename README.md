@@ -1,10 +1,10 @@
 # Mexico atlas
 
-A hands-on way to learn the geography of Mexico: collect national data, map it, and look closer at whatever stands out.
+Mexico atlas is a collection of national maps of Mexico, along with the Python scripts that download the data, clean it and draw each map. The project is a way to learn the country's geography.
 
 ![Grayscale relief map of Mexico, with the Sierra Madre ranges, the Central Plateau and the Volcanic Belt labeled](maps/07d_relief_gray.png)
 
-So far we have boundaries, the 2020 census, elevation, peaks, volcanoes, rivers, lakes, river basins, landform regions, metro areas and thirteen national maps, plus four alternate versions of the relief map. We do not have coasts or beaches yet.
+It has thirteen maps, plus four alternate versions of the relief map. They cover states, municipalities, settlements, population, metro areas, elevation, landforms, volcanoes, rivers and river basins. The data comes from Mexico's 2020 census and other public sources.
 
 ## How the pieces fit together
 
@@ -18,13 +18,13 @@ Mexico is divided into **states**, and states are divided into **municipalities*
 | Municipality, *municipio* | County | 2,469 | Guadalajara |
 | Locality, *localidad* | Town or place, but it can be tiny | 189,432 | The city of Guadalajara, or a ranch with four people |
 
-Everyone counted in the census belongs to one state, one municipality and one locality. Add up any level and you get the same total: 126,014,024 people.
+Everyone counted in the census belongs to one state, one municipality and one locality. Each level adds up to the same total: 126,014,024 people.
 
 ![Map of Mexico's 2,469 municipalities, which are small and tightly packed in Oaxaca and large in the north](maps/02_municipality_size.png)
 
 ## Most places are tiny, but most people live in cities
 
-This is the key to reading map 3. It has one dot per locality, whatever its size.
+Map 3 has one dot per locality, whatever its size. Most of those dots are very small places.
 
 | People in the locality | Localities | Share of localities | People | Share of population |
 | --- | ---: | ---: | ---: | ---: |
@@ -35,21 +35,19 @@ This is the key to reading map 3. It has one dot per locality, whatever its size
 | 100,000 to 999,999 | 134 | 0.07% | 45,081,318 | 35.8% |
 | 1 million or more | 11 | 0.01% | 15,945,487 | 12.7% |
 
-So about 7 in 10 dots are places with fewer than 100 people. Half of those have six people or fewer. All of them together hold only 1.8% of the population.
+About 7 in 10 dots are places with fewer than 100 people. Half of those have six people or fewer. All of them together hold only 1.8% of the population.
 
 At the other end, 145 localities hold almost half the population.
 
-That is why map 3 shows **where settlements are**, not where most people are. Compare it with map 4, which sizes each place by its population.
+Map 3 shows **where settlements are**. Map 4 shows where most people are, by sizing each place by its population.
 
-One catch: big cities are often split. Mexico City is not one locality. Its largest pieces, such as Iztapalapa, are counted separately. To see a whole city, use the official metro areas on map 6. Each one is a group of whole municipalities. Mexico City's has 63 of them, in three states, with 21.4 million people.
+The census often splits big cities into several localities. Mexico City's largest pieces, such as Iztapalapa, are counted separately. Map 6 shows whole cities, using the official metro areas. Each one is a group of whole municipalities. Mexico City's has 63 of them, in three states, with 21.4 million people.
 
 ![Map of Mexico's 92 metro areas. Eight cross state lines, including Mexico City, Puebla-Tlaxcala, La Laguna and Tampico](maps/06_metro_areas.png)
 
 ![Map of population density by municipality. The densest places cluster around Mexico City and other large cities](maps/05_population_density.png)
 
-## What we have
-
-### Maps
+## Maps
 
 | File | Question |
 | --- | --- |
@@ -68,13 +66,15 @@ One catch: big cities are often split. Mexico City is not one locality. Its larg
 | [13_people_by_elevation.png](maps/13_people_by_elevation.png) | How high do people live? |
 | [15_shared_basins.png](maps/15_shared_basins.png) | Which big cities share a river basin? |
 
-The missing numbers (12, 14 and 16) are maps we have not made yet.
+Numbers 12, 14 and 16 are reserved for planned maps.
 
-The light gray relief, 07d, is the background for maps 6, 8 and 15 and the likely one for new maps. `scripts/relief.py` draws it.
+The light gray relief, 07d, is the background for maps 6, 8 and 15. `scripts/relief.py` draws it.
 
-The data files are too big for this repository. The scripts download and rebuild them. See [Rebuild everything](#rebuild-everything).
+## Data
 
-### Data ready to use, in `data/clean/`
+The data files are too big for this repository. The scripts download and rebuild them, as described in [Rebuild everything](#rebuild-everything).
+
+### Map-ready files, in `data/clean/`
 
 The first three files have shapes or points for mapping, plus the 2020 population.
 
@@ -118,20 +118,18 @@ The codes nest. Locality `010100263` is in municipality `01010`, which is in sta
 | `metros/` | Metro areas and their municipalities, from SEDATU, CONAPO and INEGI |
 | `peaks/` | Main peaks by state from INEGI, and volcanoes and eruptions from the Smithsonian |
 | `landforms/` | Landform regions from CONABIO |
-| `water/` | Rivers and basins from HydroSHEDS, lakes from Natural Earth, and named rivers from CONABIO (saved but not used yet) |
+| `water/` | Rivers and basins from HydroSHEDS, lakes from Natural Earth, and named rivers from CONABIO (not used in any map) |
 
-We have only used total population so far. The census file also covers age, schooling, work, housing, language, religion and more. The AGEB boundaries are there but not cleaned or mapped yet.
+The maps use only total population from the census file, which also covers age, schooling, work, housing, language and religion. The AGEB boundaries are not cleaned or mapped.
 
-### Code
-
-`scripts/` has the code that downloads, cleans and maps the data.
-
-## What we do not have yet
+### Not included
 
 - Small lakes, coasts, beaches and islands
 - Postal codes, neighborhoods and city blocks
 
 ## Rebuild everything
+
+The code is in `scripts/`. These commands download the data, clean it and draw every map. They require [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
