@@ -9,7 +9,7 @@ from pyproj import Transformer
 import relief
 from style import CLEAN, MUTED, PRIMARY, TEXT, load, national_map, save
 
-CROSS, ONE = PRIMARY, "#7FBDB4"  # one green family: darker crosses a state line
+FILL = dict(color=PRIMARY, alpha=0.62, linewidth=0)
 STATES = {"05": "Coahuila", "09": "Mexico City", "10": "Durango", "11": "Guanajuato", "12": "Guerrero", "13": "Hidalgo",
           "14": "Jalisco", "15": "México", "16": "Michoacán", "18": "Nayarit", "21": "Puebla", "28": "Tamaulipas",
           "29": "Tlaxcala", "30": "Veracruz"}
@@ -26,6 +26,15 @@ CENTER = {"Ciudad de México": (24, 60, "center"), "Puebla-Tlaxcala": (0, -22, "
 
 states = load("states")
 metros = gpd.read_parquet(CLEAN / "metros.parquet").sort_values("population", ascending=False).reset_index(drop=True)
+# Municipal outlines leave slivers inside each metro, which would show as specks. Close them, but keep real holes.
+def tidy(shape, reach=400, smallest_hole=5e6):
+    parts = shapely.get_parts(shape.buffer(reach).buffer(-reach))
+    return shapely.union_all([shapely.Polygon(p.exterior, [r for r in p.interiors if shapely.Polygon(r).area > smallest_hole]) for p in parts])
+
+
+before = metros.area.sum()
+metros["geometry"] = metros.geometry.map(tidy)
+print(f"closing slivers changed metro area by {metros.area.sum() / before - 1:+.2%}")
 crossing = metros[metros.states > 1]
 # Pin each label to the metro's most populous locality. The census splits Mexico City, so use its central borough.
 places = load("localities", simplify=None)
@@ -59,8 +68,8 @@ halo = [pe.withStroke(linewidth=2.4, foreground="white", alpha=0.85)]
 def draw(ax, labels, line):
     relief.draw(ax, rgb)
     xlim, ylim = ax.get_xlim(), ax.get_ylim()
-    metros[metros.states == 1].plot(ax=ax, color=ONE, alpha=0.8, linewidth=0, zorder=3)
-    crossing.plot(ax=ax, color=CROSS, alpha=0.88, linewidth=0, zorder=3)
+    metros.plot(ax=ax, zorder=3, **FILL)
+    metros.boundary.plot(ax=ax, color="white", linewidth=line * 1.2, zorder=3.5)  # keep neighboring metros apart
     inner.plot(ax=ax, color="white", linewidth=line * 2.6, alpha=0.7, zorder=4)
     inner.plot(ax=ax, color="#4A4A4A", linewidth=line, zorder=4.1)
     relief.draw_border(ax, "#4A4A4A", 1.4, zorder=5)
@@ -71,13 +80,12 @@ def draw(ax, labels, line):
         point = centers[m.metro_id]
         ax.scatter(point.x, point.y, s=9, color=TEXT, edgecolor="white", linewidth=0.5, zorder=8)
         name = "Mexico City" if m.name == "Ciudad de México" else SHORT.get(m.name, m.name)
-        color = "#0B4A49" if m.states > 1 else TEXT
         common = dict(textcoords="offset points", ha=ha, path_effects=halo, zorder=9, annotation_clip=False)
-        ax.annotate(name, (point.x, point.y), (dx, dy), size=8.5, weight="bold" if m.states > 1 else "medium", color=color,
+        ax.annotate(name, (point.x, point.y), (dx, dy), size=8.5, weight="bold" if m.states > 1 else "medium",
                     va="bottom" if m.states > 1 else "center", **common)
         if m.states > 1:
             where = ", ".join(STATES[i] for i in m.state_ids.split(","))
-            ax.annotate(where, (point.x, point.y), (dx, dy - 1), size=7.5, color=color, va="top", **common)
+            ax.annotate(where, (point.x, point.y), (dx, dy - 1), size=7.5, va="top", **common)
 
 
 draw(ax, MAIN, 0.45)
@@ -97,17 +105,19 @@ for s in inset.spines.values():
 ax.text(0.012, 0.018 + tall + 0.012, "The center, enlarged", size=10, weight="bold", transform=ax.transAxes, zorder=10)
 ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, edgecolor=TEXT, linewidth=0.8, zorder=8))
 
-# Color key and the ten largest, over the Gulf.
+# Key and the ten largest, over the Gulf.
 key = ax.inset_axes([0.69, 0.43, 0.295, 0.36], zorder=10)
 key.set(xlim=(0, 10), ylim=(-0.6, 13.2))
 key.axis("off")
-for y, color, label in [(12.7, CROSS, "Crosses a state line"), (11.8, ONE, "Within one state")]:
-    key.add_patch(Rectangle((0, y - 0.3), 0.45, 0.6, color=color, alpha=0.88 if color == CROSS else 0.8, lw=0))
-    key.text(0.7, y, label, size=9, va="center")
+key.add_patch(Rectangle((0, 12.4), 0.45, 0.6, **FILL))
+key.text(0.7, 12.7, "Metro area", size=9, va="center")
+key.text(0, 11.8, "Bold names", size=9, weight="bold", va="center")
+key.text(2.45, 11.8, "cross a state line", size=9, va="center")
 key.text(0, 10.5, "Ten largest, in millions of people", size=10, weight="bold", va="center")
 for i, m in metros.head(10).iterrows():
     y, millions = 9.4 - i, m.population / 1e6
-    key.text(0, y, "Mexico City" if i == 0 else SHORT.get(m["name"], m["name"]), size=8.5, va="center")
-    key.barh(y, millions * 0.215, 0.6, left=4.5, color=CROSS if m.states > 1 else ONE, alpha=0.88 if m.states > 1 else 0.8)
+    key.text(0, y, "Mexico City" if i == 0 else SHORT.get(m["name"], m["name"]), size=8.5, va="center",
+             weight="bold" if m.states > 1 else "normal")
+    key.barh(y, millions * 0.215, 0.6, left=4.5, **FILL)
     key.text(4.5 + millions * 0.215 + 0.12, y, f"{millions:.1f}", size=8.5, va="center")
 save(fig, "06_metro_areas")
