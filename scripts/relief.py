@@ -34,7 +34,7 @@ def shaded(tint=None, strength=None):
     return rgb
 
 
-def draw_border(ax, color=BORDER, width=1.1):
+def draw_border(ax, color=BORDER, width=1.1, zorder=2):
     """Line where Mexico meets the US, Guatemala and Belize. Coasts get no line."""
     area = (-125, 8, -80, 40)
     around = gpd.read_file(PATH, columns=["ADMIN"], bbox=area)
@@ -45,7 +45,7 @@ def draw_border(ax, color=BORDER, width=1.1):
     reach = around.buffer(around.ADMIN.map({"Belize": 12_000}).fillna(5000)).union_all()
     lines = shapely.get_parts(shapely.line_merge(outline.intersection(reach)))
     lines = [line for line in lines if line.length > 100_000]  # drop scraps of coast
-    gpd.GeoSeries(lines, crs=crs).plot(ax=ax, color=color, linewidth=width, capstyle="round", joinstyle="round", zorder=2)
+    gpd.GeoSeries(lines, crs=crs).plot(ax=ax, color=color, linewidth=width, capstyle="round", joinstyle="round", zorder=zorder)
 
 
 def draw(ax, rgb):
