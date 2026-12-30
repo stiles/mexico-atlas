@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project: large data files, and working notes kept local
+/data/
+/PLANNING.md
+/notes/
+/archive/
+.DS_Store
