@@ -7,7 +7,7 @@ from matplotlib.patches import Rectangle
 from pyproj import Transformer
 
 import relief
-from style import CLEAN, MUTED, PRIMARY, TEXT, load, national_map, save
+from style import CLEAN, MUTED, PRIMARY, TEXT, load, national_map, save, tidy
 
 FILL = dict(color=PRIMARY, alpha=0.62, linewidth=0)
 STATES = {"05": "Coahuila", "09": "Mexico City", "10": "Durango", "11": "Guanajuato", "12": "Guerrero", "13": "Hidalgo",
@@ -26,12 +26,7 @@ CENTER = {"Ciudad de México": (24, 60, "center"), "Puebla-Tlaxcala": (0, -22, "
 
 states = load("states")
 metros = gpd.read_parquet(CLEAN / "metros.parquet").sort_values("population", ascending=False).reset_index(drop=True)
-# Municipal outlines leave slivers inside each metro, which would show as specks. Close them, but keep real holes.
-def tidy(shape, reach=400, smallest_hole=5e6):
-    parts = shapely.get_parts(shape.buffer(reach).buffer(-reach))
-    return shapely.union_all([shapely.Polygon(p.exterior, [r for r in p.interiors if shapely.Polygon(r).area > smallest_hole]) for p in parts])
-
-
+# Close slivers between municipalities, which would show as specks.
 before = metros.area.sum()
 metros["geometry"] = metros.geometry.map(tidy)
 print(f"closing slivers changed metro area by {metros.area.sum() / before - 1:+.2%}")

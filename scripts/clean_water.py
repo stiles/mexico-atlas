@@ -36,7 +36,7 @@ def destination(lon, lat, endo):
 def basins():
     land = mexico()
     path = "hybas_na_lev01-12_v1c.zip!hybas_na_lev08_v1c.shp"
-    full = gpd.read_file(f"zip://{WATER}/{path}", columns=["HYBAS_ID", "MAIN_BAS", "ENDO"])
+    full = gpd.read_file(f"zip://{WATER}/{path}", columns=["HYBAS_ID", "MAIN_BAS", "NEXT_SINK", "ENDO"])  # NEXT_SINK: the sea outlet or closed low spot it drains to
     outlets = full.set_index("HYBAS_ID").geometry
     x0, y0, x1, y1 = land.to_crs(4326).total_bounds
     b = full.cx[x0:x1, y0:y1].copy()

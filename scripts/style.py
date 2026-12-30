@@ -27,6 +27,12 @@ def load(name, simplify=400):
     return gdf
 
 
+def tidy(shape, reach=400, smallest_hole=5e6):
+    """Close slivers left where joined shapes do not quite meet. Keep real holes."""
+    parts = shapely.get_parts(shape.buffer(reach).buffer(-reach))
+    return shapely.union_all([shapely.Polygon(p.exterior, [r for r in p.interiors if shapely.Polygon(r).area > smallest_hole]) for p in parts])
+
+
 def national_map(title, dek, source, states, bottom=0.65):
     """An 11-inch figure sized to the country, with title, dek and source in place. Raise `bottom` for a longer source."""
     x0, y0, x1, y1 = states.total_bounds

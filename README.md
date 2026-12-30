@@ -4,7 +4,7 @@ A hands-on way to learn the geography of Mexico: collect national data, map it, 
 
 ![Grayscale relief map of Mexico, with the Sierra Madre ranges, the Central Plateau and the Volcanic Belt labeled](maps/07d_relief_gray.png)
 
-So far we have boundaries, the 2020 census, elevation, peaks, volcanoes, rivers, lakes, river basins, landform regions, metro areas and twelve national maps, plus four alternate versions of the relief map. We do not have coasts or beaches yet.
+So far we have boundaries, the 2020 census, elevation, peaks, volcanoes, rivers, lakes, river basins, landform regions, metro areas and thirteen national maps, plus four alternate versions of the relief map. We do not have coasts or beaches yet.
 
 ## How the pieces fit together
 
@@ -66,10 +66,11 @@ One catch: big cities are often split. Mexico City is not one locality. Its larg
 | [10_where_water_goes.png](maps/10_where_water_goes.png) | Where does the water go: Pacific, Gulf, Caribbean or nowhere? |
 | [11_rivers_lakes.png](maps/11_rivers_lakes.png) | What are the main rivers, lakes and reservoirs? |
 | [13_people_by_elevation.png](maps/13_people_by_elevation.png) | How high do people live? |
+| [15_shared_basins.png](maps/15_shared_basins.png) | Which big cities share a river basin? |
 
-The missing numbers (12, 14, 15 and 16) are maps we have not made yet.
+The missing numbers (12, 14 and 16) are maps we have not made yet.
 
-The light gray relief, 07d, is the background for maps 6 and 8 and the likely one for new maps. `scripts/relief.py` draws it.
+The light gray relief, 07d, is the background for maps 6, 8 and 15 and the likely one for new maps. `scripts/relief.py` draws it.
 
 The data files are too big for this repository. The scripts download and rebuild them. See [Rebuild everything](#rebuild-everything).
 
@@ -93,7 +94,7 @@ The first three files have shapes or points for mapping, plus the 2020 populatio
 | Water file | One row is | Useful columns |
 | --- | --- | --- |
 | `rivers.parquet` | A stretch of river | `flow_m3s` (modeled average flow), `NEXT_DOWN` (the next stretch downstream) |
-| `basins.parquet` | A small river basin | `drains_to`, `area_km2` |
+| `basins.parquet` | A small river basin | `drains_to`, `area_km2`, `NEXT_SINK` (small basins that share a code drain to the same place) |
 | `lakes.parquet` | A larger lake or reservoir | `name`, `area_km2` |
 
 | Mountain file | One row is | Useful columns |
@@ -158,6 +159,7 @@ uv run python scripts/map_09_peaks_volcanoes.py
 uv run python scripts/download_metros.py
 uv run python scripts/clean_metros.py
 uv run python scripts/map_06_metros.py
+uv run python scripts/map_15_shared_basins.py
 uv run python scripts/download_landforms.py
 uv run python scripts/clean_landforms.py
 uv run python scripts/map_08_landforms.py
